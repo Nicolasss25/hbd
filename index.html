@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Juansito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1E7D3;
+    --paper-2:#E7D9BB;
+    --ink:#2E2A22;
+    --ink-soft:#5B5240;
+    --seal:#8B3A2E;
+    --thread:#9C8248;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(46,42,34,0.045) 1px, transparent 0) 0 0/14px 14px,
+      var(--paper);
+    color:var(--ink);
+    font-family:'EB Garamond', serif;
+    font-size:19px;
+    line-height:1.7;
+  }
+
+  a{ color:inherit; }
+  :focus-visible{ outline:2px solid var(--seal); outline-offset:3px; }
+
+  .hand{ font-family:'Caveat', cursive; }
+
+  /* ---------------- ENVELOPE SCENE ---------------- */
+  .scene{
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding: 40px 24px;
+    text-align:center;
+  }
+  .scene .lead{
+    color:var(--ink-soft);
+    font-size:1rem;
+    letter-spacing:0.03em;
+    margin-bottom:34px;
+  }
+
+  .envelope{
+    position:relative;
+    width: 300px;
+    height: 200px;
+    cursor:pointer;
+    perspective: 900px;
+  }
+  .env-body{
+    position:absolute;
+    inset:0;
+    background: #E9DCC0;
+    border:1px solid rgba(46,42,34,0.18);
+    box-shadow: 0 18px 30px -14px rgba(46,42,34,0.35);
+  }
+  .env-body::before{
+    /* bottom V shadow lines to suggest folded envelope */
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:0; top:0;
+    background:
+      linear-gradient(135deg, transparent 49.4%, rgba(46,42,34,0.09) 50%, transparent 50.6%),
+      linear-gradient(45deg, transparent 49.4%, rgba(46,42,34,0.09) 50%, transparent 50.6%);
+    background-size: 100% 100%;
+    background-position: left bottom, right bottom;
+    background-repeat: no-repeat;
+    clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+  }
+  .env-letter{
+    position:absolute;
+    left:50%;
+    top:10px;
+    width:82%;
+    height:82%;
+    background: var(--paper);
+    border:1px solid rgba(46,42,34,0.14);
+    transform: translateX(-50%) translateY(0);
+    transition: transform 0.7s cubic-bezier(.2,.8,.25,1);
+    z-index:1;
+  }
+  .env-letter .peek{
+    padding:16px 18px;
+    font-family:'Caveat', cursive;
+    font-size:1.05rem;
+    color: var(--ink-soft);
+    text-align:left;
+  }
+  .envelope.open .env-letter{
+    transform: translateX(-50%) translateY(-64%);
+  }
+
+  .env-flap{
+    position:absolute;
+    top:0; left:0; right:0;
+    height: 108px;
+    background: #DDCBA3;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform 0.7s cubic-bezier(.2,.8,.25,1);
+    z-index:3;
+    box-shadow: inset 0 -1px 0 rgba(46,42,34,0.1);
+  }
+  .envelope.open .env-flap{
+    transform: rotateX(180deg);
+  }
+
+  .seal{
+    position:absolute;
+    top: 84px; left:50%;
+    transform: translate(-50%,-50%);
+    width:52px; height:52px;
+    border-radius:50%;
+    background: var(--seal);
+    color: var(--paper);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Caveat', cursive;
+    font-size:1.5rem;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+    z-index:4;
+    transition: opacity 0.35s ease 0.15s, transform 0.35s ease 0.15s;
+  }
+  .envelope.open .seal{
+    opacity:0;
+    transform: translate(-50%,-50%) scale(0.6);
+  }
+
+  .env-caption{
+    margin-top: 28px;
+    font-family:'Caveat', cursive;
+    font-size:1.3rem;
+    color: var(--ink-soft);
+  }
+  .envelope.open ~ .env-caption{ opacity:0; }
+
+  /* ---------------- LETTER ---------------- */
+  .letter-wrap{
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 10px 24px 140px;
+    opacity:0;
+    transform: translateY(18px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .letter-wrap.visible{ opacity:1; transform:translateY(0); }
+
+  .letter-card{
+    background: var(--paper);
+    border: 1px solid rgba(46,42,34,0.12);
+    padding: 56px 44px 48px;
+    position:relative;
+    box-shadow: 0 30px 50px -30px rgba(46,42,34,0.35);
+  }
+  @media (max-width:600px){ .letter-card{ padding: 40px 22px 34px; } }
+
+  .letter-card::before{
+    /* fold crease */
+    content:"";
+    position:absolute;
+    left:0; right:0; top:50%;
+    height:1px;
+    background: linear-gradient(90deg, transparent, rgba(46,42,34,0.16), transparent);
+  }
+
+  .letter-to{
+    font-family:'Caveat', cursive;
+    font-size:2.4rem;
+    color: var(--seal);
+    margin-bottom: 4px;
+  }
+  .letter-date{
+    font-size:0.85rem;
+    color: var(--ink-soft);
+    letter-spacing:0.04em;
+    margin-bottom: 30px;
+    font-style:italic;
+  }
+
+  .letter-body p{ margin: 0 0 22px; }
+  .letter-body p:last-of-type{ margin-bottom:0; }
+
+  .letter-sign{
+    margin-top: 44px;
+    text-align:right;
+  }
+  .letter-sign .hand{
+    font-size:2.1rem;
+    color: var(--seal);
+  }
+
+  .doodle{
+    width:26px; height:26px;
+    display:inline-block;
+    vertical-align:-6px;
+    opacity:0.75;
+  }
+
+  /* ---------------- CANDLE MOMENT ---------------- */
+  .candle-zone{
+    text-align:center;
+    padding: 10px 24px 120px;
+  }
+  .candle-zone .prompt{
+    font-family:'Caveat', cursive;
+    font-size:1.4rem;
+    color: var(--ink-soft);
+    margin-bottom: 26px;
+  }
+  .candle-btn{
+    background:none;
+    border:none;
+    padding:0;
+    cursor:pointer;
+    display:inline-block;
+  }
+  .candle-svg .flame{
+    transform-origin: 50% 100%;
+    animation: flicker 1.5s ease-in-out infinite;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  @keyframes flicker{
+    0%,100%{ transform: scale(1) rotate(-2deg); }
+    50%{ transform: scale(1.1) rotate(3deg); }
+  }
+  .candle-btn.out .flame{
+    opacity:0;
+    transform: translateY(-6px) scale(0.3);
+  }
+  .candle-msg{
+    margin-top:22px;
+    font-family:'Caveat', cursive;
+    font-size:1.5rem;
+    color: var(--seal);
+    opacity:0;
+    transition: opacity 0.6s ease;
+  }
+  .candle-msg.show{ opacity:1; }
+
+  footer{
+    text-align:center;
+    padding: 0 24px 60px;
+    color: var(--ink-soft);
+    font-size:0.85rem;
+    letter-spacing:0.02em;
+  }
+</style>
+</head>
+<body>
+
+<section class="scene" id="scene">
+  <p class="lead hand">Tienes una carta</p>
+  <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Abrir la carta">
+    <div class="env-letter"><div class="peek">Para Juansito...</div></div>
+    <div class="env-flap"></div>
+    <div class="seal">J</div>
+    <div class="env-body"></div>
+  </div>
+  <p class="env-caption hand">Toca el sobre para abrirlo</p>
+</section>
+
+<section class="letter-wrap" id="letter-wrap">
+  <article class="letter-card">
+    <p class="letter-to hand">Para Juansito</p>
+    <p class="letter-date">11 de agosto</p>
+
+    <div class="letter-body">
+      <p>Hola Juansito, feliz cumpleaños.</p>
+
+      <p>Quería agradecerte principalmente por todo este tiempo que hemos compartido como amigos. Tal vez no haya sido mucho tiempo, pero el apoyo que me has ofrecido ha sido único e incondicional. Me has hecho entender que las amistades verdaderas sí existen, y tú eres algo más que eso: tenemos una relación y conexión súper linda.</p>
+
+      <p>A veces puede que sea mal amigo, o ciertas acciones no sean las correctas, pero agradezco que estemos juntos y hayamos conectado tanto, tanto, tanto.</p>
+
+      <p>Eres una persona súper alegre, feliz, contenta, amigable. Te agradezco a ti y a la vida por cruzarnos y compartir estos ratos juntos. Pude haber conectado con un millón de personas, y sin embargo estoy más que satisfecho por tenerte de amigo. Inclusive, eres como el hermanito que siempre anhelé tener.</p>
+
+      <p>De verdad, Juansito, espero que ninguna persona apague ese brillo, esa persona tan hermosa que tienes por dentro, la que siempre trata de animar a todo el mundo.</p>
+
+      <p>Te quiero, te amo, y te anhelo lo mejor de todo este mundo.</p>
+    </div>
+
+    <p class="letter-sign hand">— Nicolasito</p>
+  </article>
+</section>
+
+<section class="candle-zone">
+  <p class="prompt hand">Una última cosa, Juansito...</p>
+  <button class="candle-btn" id="candle-btn" aria-label="Soplar la vela">
+    <svg class="candle-svg" width="70" height="120" viewBox="0 0 70 120">
+      <g class="flame">
+        <path d="M35 8 C 44 20, 46 30, 35 40 C 24 30, 26 20, 35 8 Z" fill="#C9772F"/>
+        <path d="M35 16 C 40 24, 41 30, 35 36 C 29 30, 30 24, 35 16 Z" fill="#EFB13C"/>
+      </g>
+      <rect x="27" y="40" width="16" height="60" rx="2" fill="#E7D9BB" stroke="#2E2A22" stroke-opacity="0.15"/>
+      <path d="M27 52 Q35 48 43 52" stroke="#2E2A22" stroke-opacity="0.12" fill="none" stroke-width="2"/>
+      <path d="M27 68 Q35 64 43 68" stroke="#2E2A22" stroke-opacity="0.12" fill="none" stroke-width="2"/>
+      <rect x="31" y="96" width="8" height="8" fill="#2E2A22" fill-opacity="0.12"/>
+    </svg>
+  </button>
+  <p class="candle-msg" id="candle-msg">Feliz cumpleaños, hermanito. 🤍</p>
+</section>
+
+<footer>hecha con cariño, para ti</footer>
+
+<script>
+  var envelope = document.getElementById('envelope');
+  var letterWrap = document.getElementById('letter-wrap');
+  var opened = false;
+
+  function openEnvelope(){
+    if(opened) return;
+    opened = true;
+    envelope.classList.add('open');
+    setTimeout(function(){
+      letterWrap.classList.add('visible');
+      letterWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 650);
+  }
+
+  envelope.addEventListener('click', openEnvelope);
+  envelope.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openEnvelope(); }
+  });
+
+  var candleBtn = document.getElementById('candle-btn');
+  var candleMsg = document.getElementById('candle-msg');
+  var blown = false;
+  candleBtn.addEventListener('click', function(){
+    if(blown) return;
+    blown = true;
+    candleBtn.classList.add('out');
+    setTimeout(function(){ candleMsg.classList.add('show'); }, 400);
+  });
+</script>
+
+</body>
+</html>
